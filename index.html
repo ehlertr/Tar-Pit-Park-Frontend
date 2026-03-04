@@ -1,17 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tar Pit Park</title>
+    <title>Tar Pit Park — Underground</title>
     <style>
-        @import url("https://fonts.googleapis.com/css2?family=Scada&display=swap");
+        @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap");
 
-        * {
-            margin: 0;
-            padding: 0;
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+            background: #0a0503;
         }
 
         canvas {
@@ -19,611 +22,1158 @@
             height: 100%;
         }
 
-        div {
-            position: absolute;
-        }
-
-        html,
-        body {
-            overflow: hidden;
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            padding: 0;
-        }
-
         #renderCanvas {
             width: 100%;
             height: 100%;
             touch-action: none;
         }
 
+        /* ─── LOADING SCREEN ─── */
         #loadingScreen {
             position: absolute;
-            width: 100%;
-            height: 100%;
-
-
-            text-align: center;
-            background-color: #FFECD1;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at center, #1a0800 0%, #050200 100%);
             z-index: 99;
+            font-family: 'Cinzel', serif;
         }
 
-        .loader {
-            border: 10px solid #FF7D00;
-            
-            border-top: 10px solid #15616D;
-   
-            border-radius: 50%;
-            width: 80px;
-            height: 80px;
-            margin-top: 200px;
-            animation: spin 2s linear infinite;
-        }
-        .loadContainer {
-            width: 100%;
-            display: grid;
-            place-items: center;
-        }
-        @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        #loadingTitle {
-            color: #15616d;
-            font-weight: 300;
-            font-size: 4rem;
-
-            margin-top: 100px;
-        }
-
-        #arrows {
-            margin-top: 40px;
-        }
-
-        #iceageIcons {
-            width: 100%;
-            display: grid;
-            place-items: center;
-            grid-template-columns: 1fr 1fr;
+        #loadingScreen::before {
+            content: '';
             position: absolute;
-            column-gap: 200px;
-
+            inset: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(180,80,0,0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(120,40,0,0.1) 0%, transparent 50%);
+            pointer-events: none;
         }
 
-        p {
-            font-size: 1.4rem;
-            margin-top: 20px;
+        .load-title {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 900;
+            letter-spacing: 0.15em;
+            color: #FF8C00;
+            text-shadow: 0 0 40px rgba(255,120,0,0.8), 0 0 80px rgba(255,60,0,0.4);
+            margin-bottom: 0.3em;
+            animation: flicker 3s ease-in-out infinite;
         }
 
-        p,
-        h2,
-        h1,
-        h3,
-        h4 {
-            font-family: "Scada", sans-serif;
+        .load-subtitle {
+            font-family: 'Crimson Pro', serif;
+            font-style: italic;
+            font-size: clamp(1rem, 2vw, 1.4rem);
+            color: rgba(255,180,80,0.7);
+            letter-spacing: 0.3em;
+            margin-bottom: 3rem;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; text-shadow: 0 0 40px rgba(255,120,0,0.8), 0 0 80px rgba(255,60,0,0.4); }
+            92% { opacity: 1; }
+            93% { opacity: 0.7; text-shadow: 0 0 20px rgba(255,120,0,0.4); }
+            94% { opacity: 1; }
+            96% { opacity: 0.85; }
+            97% { opacity: 1; }
+        }
+
+        .tar-loader {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin-bottom: 2.5rem;
+        }
+
+        .tar-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 3px solid transparent;
+        }
+
+        .tar-ring:nth-child(1) {
+            border-top-color: #FF6600;
+            border-right-color: #FF4400;
+            animation: spinCW 1.5s linear infinite;
+        }
+
+        .tar-ring:nth-child(2) {
+            inset: 12px;
+            border-bottom-color: #CC3300;
+            border-left-color: #FF8800;
+            animation: spinCCW 2s linear infinite;
+        }
+
+        .tar-ring:nth-child(3) {
+            inset: 24px;
+            border-top-color: #FF9900;
+            border-right-color: #FF5500;
+            animation: spinCW 2.5s linear infinite;
+        }
+
+        .tar-core {
+            position: absolute;
+            inset: 36px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #FF6600 0%, #8B2000 60%, #1a0500 100%);
+            animation: pulse 2s ease-in-out infinite;
+            box-shadow: 0 0 20px rgba(255,100,0,0.6);
+        }
+
+        @keyframes spinCW  { to { transform: rotate(360deg); } }
+        @keyframes spinCCW { to { transform: rotate(-360deg); } }
+        @keyframes pulse   { 0%,100% { opacity:0.7; transform:scale(0.9); } 50% { opacity:1; transform:scale(1.1); } }
+
+        .load-tip {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1rem;
+            color: rgba(255,160,60,0.6);
+            letter-spacing: 0.1em;
+            max-width: 500px;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .load-tip span {
+            display: block;
+            margin-top: 0.5em;
+            font-size: 0.85rem;
+            color: rgba(255,130,30,0.4);
+        }
+
+        /* ─── HUD OVERLAY ─── */
+        #hud {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #depthMeter {
+            position: absolute;
+            right: 24px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Cinzel', serif;
+        }
+
+        #depthLabel {
+            font-size: 0.55rem;
+            letter-spacing: 0.2em;
+            color: rgba(255,140,40,0.6);
+            writing-mode: vertical-rl;
+            text-transform: uppercase;
+        }
+
+        #depthBar {
+            width: 4px;
+            height: 200px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #depthFill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(to top, #FF2200, #FF8800, #FFCC00);
+            border-radius: 2px;
+            transition: height 0.3s ease;
+            box-shadow: 0 0 8px rgba(255,100,0,0.8);
+            height: 0%;
+        }
+
+        #depthValue {
+            font-size: 0.65rem;
+            color: rgba(255,160,60,0.7);
+            letter-spacing: 0.05em;
+        }
+
+        #layerName {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Cinzel', serif;
+            font-size: 0.7rem;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: rgba(255,160,60,0.5);
+            transition: all 1s ease;
+            text-align: center;
+        }
+
+        #infoPanel {
+            position: absolute;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(10,3,0,0.85);
+            border: 1px solid rgba(255,140,0,0.3);
+            border-radius: 2px;
+            padding: 20px 30px;
+            max-width: 400px;
+            min-width: 300px;
+            font-family: 'Crimson Pro', serif;
+            opacity: 0;
+            transition: all 0.4s ease;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+        }
+
+        #infoPanel.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+
+        #infoPanel h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            color: #FF8C00;
+            margin-bottom: 8px;
+            letter-spacing: 0.1em;
+        }
+
+        #infoPanel p {
+            font-size: 0.95rem;
+            color: rgba(255,200,120,0.8);
+            line-height: 1.7;
+        }
+
+        #infoPanel .era {
+            display: inline-block;
+            font-size: 0.65rem;
+            letter-spacing: 0.3em;
+            color: rgba(255,120,0,0.6);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        #closeInfo {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            background: none;
+            border: none;
+            color: rgba(255,140,0,0.5);
+            font-size: 1.2rem;
+            cursor: pointer;
+            pointer-events: auto;
+            font-family: 'Cinzel', serif;
+            transition: color 0.2s;
+        }
+
+        #closeInfo:hover { color: rgba(255,140,0,1); }
+
+        .corner-deco {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            opacity: 0.3;
+        }
+        .corner-deco.tl { top: 16px; left: 16px; border-top: 1px solid #FF8C00; border-left: 1px solid #FF8C00; }
+        .corner-deco.tr { top: 16px; right: 16px; border-top: 1px solid #FF8C00; border-right: 1px solid #FF8C00; }
+        .corner-deco.bl { bottom: 16px; left: 16px; border-bottom: 1px solid #FF8C00; border-left: 1px solid #FF8C00; }
+        .corner-deco.br { bottom: 16px; right: 16px; border-bottom: 1px solid #FF8C00; border-right: 1px solid #FF8C00; }
+
+        #crosshair {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            opacity: 0.25;
+        }
+        #crosshair::before, #crosshair::after {
+            content: '';
+            position: absolute;
+            background: #FF8C00;
+        }
+        #crosshair::before { width: 1px; height: 100%; left: 50%; }
+        #crosshair::after  { width: 100%; height: 1px; top: 50%; }
+
+        #navigateHint {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Cinzel', serif;
+            font-size: 0.6rem;
+            letter-spacing: 0.35em;
+            color: rgba(255,160,60,0.4);
+            text-transform: uppercase;
+            text-align: center;
         }
     </style>
+
     <script src="https://code.jquery.com/pep/0.4.3/pep.js"></script>
-
-    <script src="https://preview.babylonjs.com/babylon.js"></script>
-    <script src="https://preview.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
-
-
+    <script src="https://cdn.babylonjs.com/4.2.1/babylon.js"></script>
+    <script src="https://cdn.babylonjs.com/4.2.1/loaders/babylonjs.loaders.min.js"></script>
 </head>
-
 <body>
-    <div id="loadingScreen">
-        <h1 id="loadingTitle">Welcome to Tar Pit Park</h1>
-        <p>Use the arrows or your mouse pad to move around!</p>
-        <p>Click on the different animals to learn more.</p>
-        <img src="textures/arrows.png" alt="keyboard arrows" id="arrows">
-        <div class="loadContainer">
-        <div class="loader"></div></div>
-        <div id="iceageIcons"><img src="textures/smilodon.png" alt="a smilodon icon"><img src="textures/mammoth.png"
-                alt="a mammoth icon"></div>
 
+<!-- ── LOADING SCREEN ── -->
+<div id="loadingScreen">
+    <div class="load-title">TAR PIT PARK</div>
+    <div class="load-subtitle">underground edition</div>
+    <div class="tar-loader">
+        <div class="tar-ring"></div>
+        <div class="tar-ring"></div>
+        <div class="tar-ring"></div>
+        <div class="tar-core"></div>
     </div>
-    <canvas id="canvas" touch-action="none"></canvas>
+    <div class="load-tip">
+        Descend below the surface to explore the underworld
+        <span>↓ WASD / Arrow keys to move · Mouse to look · Click specimens to learn more</span>
+    </div>
+</div>
 
-    <script>
+<!-- ── HUD ── -->
+<div id="hud">
+    <div class="corner-deco tl"></div>
+    <div class="corner-deco tr"></div>
+    <div class="corner-deco bl"></div>
+    <div class="corner-deco br"></div>
+    <div id="crosshair"></div>
+    <div id="navigateHint">Tar Pit Park · Underground Strata</div>
 
-        var canvas = document.getElementById('canvas');
-        var engine = new BABYLON.Engine(canvas, true);
+    <div id="depthMeter">
+        <div id="depthLabel">depth</div>
+        <div id="depthBar"><div id="depthFill"></div></div>
+        <div id="depthValue">0m</div>
+    </div>
 
+    <div id="layerName">Holocene Surface</div>
 
-        var loadingScreenDiv = window.document.getElementById("loadingScreen");
+    <div id="infoPanel">
+        <button id="closeInfo" onclick="closeInfo()">✕</button>
+        <div class="era" id="infoEra">PLEISTOCENE</div>
+        <h3 id="infoTitle">Specimen</h3>
+        <p id="infoBody">Information about this specimen.</p>
+    </div>
+</div>
 
-        function customLoadingScreen() {
-            console.log("customLoadingScreen creation")
+<canvas id="renderCanvas" touch-action="none"></canvas>
+
+<script>
+// ── SPECIMEN DATA ──
+const SPECIMENS = {
+    trilobite: {
+        era: "CAMBRIAN · 520 MYA",
+        title: "Trilobite",
+        body: "Among Earth's first complex animals. These arthropods dominated ancient seas for over 270 million years. Their compound eyes were among the most sophisticated optical systems ever evolved — some species had 15,000 lenses per eye."
+    },
+    mosasaur: {
+        era: "CRETACEOUS · 70 MYA",
+        title: "Mosasaur",
+        body: "The apex predator of the Late Cretaceous seas. Growing up to 17 meters, Mosasaurus hoffmanni could crush nautiluses with teeth strong enough to puncture ammonite shells. When the asteroid struck, they vanished within thousands of years."
+    },
+    ammonite: {
+        era: "DEVONIAN – CRETACEOUS · 400 MYA",
+        title: "Ammonite",
+        body: "The nautilus of the ancient world — a cephalopod whose spiral shell divided into gas-filled chambers for buoyancy control. Their explosive diversity and rapid evolution make them the perfect index fossil for dating rock strata."
+    },
+    dunkleosteus: {
+        era: "DEVONIAN · 380 MYA",
+        title: "Dunkleosteus",
+        body: "The armored nightmare of the Devonian seas. With a bite force of 8,000 newtons — stronger than a great white shark — this 8-meter placoderm fish could snap itself in half if it bit down without control. The most fearsome fish that ever lived."
+    },
+    ankylosaur: {
+        era: "CRETACEOUS · 75 MYA",
+        title: "Ankylosaurus Fossil",
+        body: "Nature's living tank. The club tail — a mass of fused bone called an osteoderm — could swing with enough force to shatter the leg bones of a T. rex. This specimen's armor plating was preserved when it sank into an ancient tar seep."
+    },
+    pterosaur: {
+        era: "JURASSIC · 160 MYA",
+        title: "Pterosaur Skull",
+        body: "Not dinosaurs — but the first vertebrates to achieve powered flight. This skull, with its distinctive elongated cranial crest, may belong to Rhamphorhynchus. The hollow bones that enabled flight also made preservation rare; finding a complete skull is extraordinary."
+    },
+    shark: {
+        era: "CARBONIFEROUS · 300 MYA",
+        title: "Cladoselache Fossil",
+        body: "Sharks have outlasted five mass extinction events, making them one of Earth's great survivors. Cladoselache, an early shark ancestor, lacked the calcified teeth of modern sharks — yet its body plan was so efficient it barely changed over 200 million years."
+    },
+    plesiosaur: {
+        era: "JURASSIC · 180 MYA",
+        title: "Plesiosaur Vertebra",
+        body: "The long-necked plesiosaurs were not snakes with flippers — they were air-breathing marine reptiles with four powerful flippers. Some Elasmosaurus species had necks containing 76 vertebrae — more than any other known animal."
+    }
+};
+
+// ── ENGINE SETUP ──
+const canvas = document.getElementById('renderCanvas');
+const engine = new BABYLON.Engine(canvas, true, { antialias: true });
+const loadingDiv = document.getElementById('loadingScreen');
+
+// ── DEPTH HUD ──
+function updateDepth(y) {
+    const depth = Math.max(0, -y);
+    const pct = Math.min(100, (depth / 120) * 100);
+    document.getElementById('depthFill').style.height = pct + '%';
+    document.getElementById('depthValue').textContent = Math.round(depth) + 'm';
+
+    let layer = 'HOLOCENE SURFACE';
+    if (y < -5)   layer = 'PLEISTOCENE STRATA';
+    if (y < -25)  layer = 'PLIOCENE BEDS';
+    if (y < -50)  layer = 'CRETACEOUS SEAM';
+    if (y < -80)  layer = 'JURASSIC FORMATION';
+    if (y < -110) layer = 'CAMBRIAN DEPTHS';
+    document.getElementById('layerName').textContent = layer;
+}
+
+function showInfo(key) {
+    const d = SPECIMENS[key];
+    if (!d) return;
+    document.getElementById('infoEra').textContent   = d.era;
+    document.getElementById('infoTitle').textContent = d.title;
+    document.getElementById('infoBody').textContent  = d.body;
+    document.getElementById('infoPanel').classList.add('visible');
+}
+
+function closeInfo() {
+    document.getElementById('infoPanel').classList.remove('visible');
+}
+
+// ── SCENE ──
+const scene = new BABYLON.Scene(engine);
+scene.clearColor = new BABYLON.Color4(0.02, 0.01, 0.005, 1);
+scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
+scene.fogDensity = 0.018;
+scene.fogColor = new BABYLON.Color3(0.05, 0.015, 0.003);
+
+// ── CAMERA ──
+const camera = new BABYLON.FreeCamera("cam", new BABYLON.Vector3(0, 8, 40), scene);
+camera.setTarget(new BABYLON.Vector3(0, 0, 0));
+camera.attachControl(canvas, true);
+camera.keysUp    = [38, 87]; // ↑ W
+camera.keysDown  = [40, 83]; // ↓ S
+camera.keysLeft  = [37, 65]; // ← A
+camera.keysRight = [39, 68]; // → D
+camera.speed = 0.6;
+camera.minZ = 0.1;
+
+// ── LIGHTING ──
+// Ambient underground glow (dim orange)
+const ambient = new BABYLON.HemisphericLight("amb", new BABYLON.Vector3(0, -1, 0), scene);
+ambient.intensity = 0.12;
+ambient.diffuse   = new BABYLON.Color3(0.8, 0.3, 0.05);
+ambient.groundColor = new BABYLON.Color3(0.05, 0.02, 0.01);
+
+// Primary tar-glow light from below
+const tarGlow = new BABYLON.PointLight("tarGlow", new BABYLON.Vector3(0, -40, 0), scene);
+tarGlow.diffuse   = new BABYLON.Color3(1, 0.35, 0.0);
+tarGlow.specular  = new BABYLON.Color3(1, 0.5, 0.1);
+tarGlow.intensity = 6;
+tarGlow.range     = 200;
+
+// Lava crack lights
+const lavaCrackColors = [
+    new BABYLON.Color3(1, 0.2, 0),
+    new BABYLON.Color3(1, 0.5, 0),
+    new BABYLON.Color3(0.8, 0.1, 0),
+];
+const lavaLights = [];
+for (let i = 0; i < 5; i++) {
+    const ang = (i / 5) * Math.PI * 2;
+    const r = 35;
+    const lv = new BABYLON.PointLight("lava" + i, new BABYLON.Vector3(
+        Math.cos(ang) * r, -55 + Math.random() * 10, Math.sin(ang) * r
+    ), scene);
+    lv.diffuse    = lavaCrackColors[i % lavaCrackColors.length];
+    lv.intensity  = 2.5 + Math.random() * 1.5;
+    lv.range      = 80;
+    lavaLights.push(lv);
+}
+
+// Bioluminescent teal accents (deep zone)
+const bioLight = new BABYLON.PointLight("bio", new BABYLON.Vector3(0, -100, 0), scene);
+bioLight.diffuse  = new BABYLON.Color3(0.1, 0.8, 0.6);
+bioLight.specular = new BABYLON.Color3(0.2, 1, 0.8);
+bioLight.intensity = 4;
+bioLight.range     = 120;
+
+// ── MATERIALS ──
+function makeMat(name, r, g, b, emR=0, emG=0, emB=0) {
+    const m = new BABYLON.StandardMaterial(name, scene);
+    m.diffuseColor  = new BABYLON.Color3(r, g, b);
+    m.emissiveColor = new BABYLON.Color3(emR, emG, emB);
+    return m;
+}
+
+const matCave    = makeMat("cave",    0.15, 0.08, 0.04);
+const matTar     = makeMat("tar",     0.02, 0.01, 0.005, 0.06, 0.02, 0);
+const matTarGlow = makeMat("tarGlow", 0.8,  0.3,  0.0,   0.6,  0.2,  0);
+const matBone    = makeMat("bone",    0.85, 0.78, 0.6,   0.1,  0.09, 0.05);
+const matAmber   = makeMat("amber",   0.9,  0.55, 0.1,   0.4,  0.2,  0.02);
+matAmber.alpha   = 0.75;
+matAmber.backFaceCulling = false;
+const matCrystal = makeMat("crystal", 0.4, 0.9, 0.8, 0.15, 0.5, 0.4);
+matCrystal.alpha = 0.6;
+const matLava    = makeMat("lava",    0.9, 0.2, 0, 0.7, 0.1, 0);
+const matStone   = makeMat("stone",   0.2, 0.14, 0.1);
+const matFossil  = makeMat("fossil",  0.55, 0.45, 0.3, 0.08, 0.06, 0.02);
+
+// ── UNDERGROUND CAVE SHELL ──
+// Large inverted sphere as cave ceiling
+const caveSphere = BABYLON.MeshBuilder.CreateSphere("caveShell", {
+    diameter: 280, segments: 16
+}, scene);
+caveSphere.material = matCave;
+caveSphere.material.backFaceCulling = false;
+caveSphere.position.y = -80;
+// Flip normals inward
+caveSphere.scaling.y = 1;
+
+// ── CAVE FLOORS (STRATA LAYERS) ──
+const strataData = [
+    { y: -8,   w: 300, d: 300, col: [0.18, 0.12, 0.07] }, // Pleistocene
+    { y: -30,  w: 260, d: 260, col: [0.14, 0.09, 0.05] }, // Pliocene
+    { y: -60,  w: 220, d: 220, col: [0.1,  0.06, 0.03] }, // Cretaceous
+    { y: -95,  w: 180, d: 180, col: [0.07, 0.04, 0.02] }, // Jurassic
+    { y: -130, w: 140, d: 140, col: [0.04, 0.02, 0.01] }, // Cambrian
+];
+
+strataData.forEach((s, i) => {
+    const m = new BABYLON.StandardMaterial("strata" + i, scene);
+    m.diffuseColor = new BABYLON.Color3(...s.col);
+    const g = BABYLON.MeshBuilder.CreateGround("strata" + i, { width: s.w, height: s.d, subdivisions: 12 }, scene);
+    g.position.y = s.y;
+    g.material = m;
+    // Add slight height variation
+    const vdata = BABYLON.VertexData.ExtractFromMesh(g);
+    const pos = vdata.positions;
+    for (let j = 1; j < pos.length; j += 3) {
+        pos[j] += (Math.random() - 0.5) * 2;
+    }
+    vdata.applyToMesh(g);
+});
+
+// ── CAVE WALLS (PROCEDURAL COLUMNS) ──
+function makeWallColumn(x, y, z, h, r) {
+    const col = BABYLON.MeshBuilder.CreateCylinder("col_" + x, {
+        height: h, diameterTop: r * 0.3, diameterBottom: r,
+        tessellation: 7 + Math.floor(Math.random() * 5)
+    }, scene);
+    col.position.set(x, y, z);
+    col.material = matStone;
+    const sc = 0.8 + Math.random() * 0.4;
+    col.scaling.x = sc;
+    col.scaling.z = sc * (0.7 + Math.random() * 0.6);
+}
+
+// Ring of columns framing the entrance shaft
+for (let i = 0; i < 24; i++) {
+    const ang = (i / 24) * Math.PI * 2;
+    const r   = 50 + Math.random() * 15;
+    makeWallColumn(Math.cos(ang) * r, -65, Math.sin(ang) * r, 120, 3 + Math.random() * 4);
+}
+
+// ── STALACTITES ──
+function makeStalactite(x, y, z, len, rad) {
+    const s = BABYLON.MeshBuilder.CreateCylinder("stala_" + x + "_" + z, {
+        height: len,
+        diameterTop: rad,
+        diameterBottom: 0.1,
+        tessellation: 6
+    }, scene);
+    s.position.set(x, y - len / 2, z);
+    s.material = matStone;
+    return s;
+}
+
+// Stalactites hanging from cave ceiling
+const stalPos = [
+    [-20, -15, -10], [10, -18, 20], [-5, -12, -30], [30, -14, 5], [-40, -16, 15],
+    [15, -13, -20], [-25, -15, 25], [35, -14, -15], [-10, -17, 35], [0, -13, -5],
+    [20, -15, 30], [-30, -16, -20], [25, -13, -35], [-15, -14, -40], [40, -15, 25],
+    [-35, -12, 10], [5, -16, 40], [-45, -14, -5], [45, -13, -25], [-20, -15, 50],
+    [60, -14, 10], [-60, -13, 20], [10, -15, -50], [-10, -16, 50], [50, -14, -40],
+];
+stalPos.forEach(([x, y, z]) => {
+    makeStalactite(x, y, z, 4 + Math.random() * 12, 0.2 + Math.random() * 0.8);
+});
+
+// Deep zone stalactites
+for (let i = 0; i < 30; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const r = Math.random() * 60;
+    makeStalactite(
+        Math.cos(ang) * r,
+        -55 + Math.random() * 5,
+        Math.sin(ang) * r,
+        6 + Math.random() * 18,
+        0.3 + Math.random() * 1.2
+    );
+}
+
+// ── STALAGMITES ──
+function makeStalagmite(x, y, z, len, rad) {
+    const s = BABYLON.MeshBuilder.CreateCylinder("stalag_" + x + "_" + z, {
+        height: len,
+        diameterTop: 0.1,
+        diameterBottom: rad,
+        tessellation: 6
+    }, scene);
+    s.position.set(x, y + len / 2, z);
+    s.material = matStone;
+    return s;
+}
+
+for (let i = 0; i < 40; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const r   = 5 + Math.random() * 55;
+    const layer = [-10, -35, -65, -98][Math.floor(Math.random() * 4)];
+    makeStalagmite(
+        Math.cos(ang) * r, layer, Math.sin(ang) * r,
+        3 + Math.random() * 15, 0.4 + Math.random() * 1.5
+    );
+}
+
+// ── TAR PIT (SURFACE) ──
+const tarPool = BABYLON.MeshBuilder.CreateDisc("tarPool", { radius: 18, tessellation: 48 }, scene);
+tarPool.rotation.x = Math.PI / 2;
+tarPool.position.set(0, -0.2, 0);
+tarPool.material = matTar;
+
+// Tar bubble rings
+for (let i = 0; i < 5; i++) {
+    const bubble = BABYLON.MeshBuilder.CreateTorus("tarBubble" + i, {
+        diameter: 2 + i * 4, thickness: 0.15, tessellation: 32
+    }, scene);
+    bubble.rotation.x = Math.PI / 2;
+    bubble.position.set(
+        (Math.random() - 0.5) * 20,
+        -0.1,
+        (Math.random() - 0.5) * 20
+    );
+    bubble.material = matTarGlow;
+}
+
+// ── LAVA CRACK FLOOR (DEEP) ──
+const lavaFloor = BABYLON.MeshBuilder.CreateGround("lavaFloor", {
+    width: 120, height: 120, subdivisions: 20
+}, scene);
+lavaFloor.position.y = -145;
+lavaFloor.material = matLava;
+
+// Lava crack discs
+for (let i = 0; i < 15; i++) {
+    const crack = BABYLON.MeshBuilder.CreateDisc("crack" + i, {
+        radius: 1 + Math.random() * 5, tessellation: 6
+    }, scene);
+    crack.rotation.x = Math.PI / 2;
+    crack.position.set(
+        (Math.random() - 0.5) * 80,
+        -144.8,
+        (Math.random() - 0.5) * 80
+    );
+    crack.material = matLava;
+}
+
+// ── AMBER POOLS (mid strata) ──
+const amberPositions = [
+    [-15, -32, 10], [20, -35, -15], [-5, -33, 25], [30, -34, 5], [-25, -31, -20]
+];
+amberPositions.forEach(([x, y, z], i) => {
+    const pool = BABYLON.MeshBuilder.CreateDisc("amber" + i, {
+        radius: 2 + Math.random() * 4, tessellation: 32
+    }, scene);
+    pool.rotation.x = Math.PI / 2;
+    pool.position.set(x, y, z);
+    pool.material = matAmber;
+});
+
+// ── CRYSTAL FORMATIONS ──
+function makeCrystal(x, y, z, h, d) {
+    const crystal = BABYLON.MeshBuilder.CreateCylinder("crystal_" + x, {
+        height: h, diameterTop: 0, diameterBottom: d, tessellation: 6
+    }, scene);
+    crystal.position.set(x, y + h / 2, z);
+    crystal.material = matCrystal;
+    crystal.rotation.y = Math.random() * Math.PI;
+    // Slight lean
+    crystal.rotation.x = (Math.random() - 0.5) * 0.3;
+    crystal.rotation.z = (Math.random() - 0.5) * 0.3;
+    return crystal;
+}
+
+// Crystal clusters in deep zone
+const crystalClusters = [
+    [-20, -70, 15], [25, -72, -20], [-30, -68, -10], [15, -71, 30],
+    [40, -73, 5], [-40, -69, 25], [0, -70, -35], [35, -74, -30],
+    [-10, -110, 20], [20, -112, -15], [-25, -108, 10], [30, -113, 25],
+];
+crystalClusters.forEach(([x, y, z]) => {
+    const count = 3 + Math.floor(Math.random() * 5);
+    for (let c = 0; c < count; c++) {
+        makeCrystal(
+            x + (Math.random() - 0.5) * 8,
+            y,
+            z + (Math.random() - 0.5) * 8,
+            2 + Math.random() * 6,
+            0.3 + Math.random() * 1
+        );
+    }
+});
+
+// ── FOSSIL HELPERS ──
+function makeClickableFossil(mesh, key) {
+    mesh.actionManager = new BABYLON.ActionManager(scene);
+    mesh.actionManager.registerAction(new BABYLON.ExecuteCodeAction(
+        BABYLON.ActionManager.OnPickTrigger,
+        () => showInfo(key)
+    ));
+    // Glow on hover
+    mesh.actionManager.registerAction(new BABYLON.ExecuteCodeAction(
+        BABYLON.ActionManager.OnPointerOverTrigger,
+        () => { mesh.material.emissiveColor = new BABYLON.Color3(0.4, 0.3, 0.1); }
+    ));
+    mesh.actionManager.registerAction(new BABYLON.ExecuteCodeAction(
+        BABYLON.ActionManager.OnPointerOutTrigger,
+        () => { mesh.material.emissiveColor = new BABYLON.Color3(0.08, 0.06, 0.02); }
+    ));
+}
+
+// ── TRILOBITE (Pleistocene layer ~-12) ──
+function makeTrilobite(x, y, z) {
+    const body = BABYLON.MeshBuilder.CreateSphere("triBody", {
+        diameterX: 3, diameterY: 0.6, diameterZ: 1.8
+    }, scene);
+    body.position.set(x, y, z);
+    body.material = matFossil;
+    makeClickableFossil(body, "trilobite");
+
+    // Segments
+    for (let i = 0; i < 7; i++) {
+        const seg = BABYLON.MeshBuilder.CreateBox("triSeg" + i, {
+            width: 2.8 - i * 0.2, height: 0.08, depth: 0.25
+        }, scene);
+        seg.position.set(x, y + 0.31, z - 0.6 + i * 0.18);
+        seg.material = matFossil;
+        makeClickableFossil(seg, "trilobite");
+    }
+
+    // Head shield
+    const head = BABYLON.MeshBuilder.CreateSphere("triHead", {
+        diameterX: 2.5, diameterY: 0.5, diameterZ: 1.4
+    }, scene);
+    head.position.set(x, y + 0.05, z + 0.75);
+    head.material = matFossil;
+    makeClickableFossil(head, "trilobite");
+
+    return body;
+}
+
+makeTrilobite(-8, -13.2, 12);
+makeTrilobite(15, -13.4, -8);
+makeTrilobite(-20, -13.1, -15);
+
+// ── AMMONITE ──
+function makeAmmonite(x, y, z, scale) {
+    const rings = 18;
+    const meshes = [];
+    for (let i = 0; i < rings; i++) {
+        const t = i / rings;
+        const r = (0.3 + t * 2.2) * scale;
+        const segAng = (i / rings) * Math.PI * 2 * 1.6;
+        const thickness = (0.12 + t * 0.15) * scale;
+        const seg = BABYLON.MeshBuilder.CreateTorus("amm" + i + "_" + x, {
+            diameter: r * 2, thickness: thickness, tessellation: 20, arc: 0.06
+        }, scene);
+        seg.position.set(x, y, z);
+        seg.rotation.y = segAng;
+        seg.material = matFossil;
+        makeClickableFossil(seg, "ammonite");
+        meshes.push(seg);
+    }
+    return meshes;
+}
+
+makeAmmonite(-18, -32.2, 8, 1.2);
+makeAmmonite(25, -32.3, -18, 0.9);
+makeAmmonite(-5, -62.1, 22, 1.5);
+makeAmmonite(30, -62.2, -10, 1.0);
+makeAmmonite(-28, -98.1, 15, 1.8);
+
+// ── SIMPLE FOSSIL BONE (ANKYLOSAUR) ──
+function makeFossilBone(x, y, z, rotY) {
+    // Spine
+    const spine = BABYLON.MeshBuilder.CreateCylinder("spine_" + x, {
+        height: 8, diameterTop: 0.4, diameterBottom: 0.5, tessellation: 8
+    }, scene);
+    spine.rotation.z = Math.PI / 2;
+    spine.rotation.y = rotY;
+    spine.position.set(x, y, z);
+    spine.material = matBone;
+    makeClickableFossil(spine, "ankylosaur");
+
+    // Ribs
+    for (let i = 0; i < 6; i++) {
+        const rib = BABYLON.MeshBuilder.CreateCylinder("rib" + i + "_" + x, {
+            height: 2.5 + Math.random(),
+            diameterTop: 0.08,
+            diameterBottom: 0.18,
+            tessellation: 6
+        }, scene);
+        const offset = (i - 2.5) * 1.1;
+        rib.position.set(
+            x + Math.cos(rotY) * offset,
+            y + 1.8,
+            z + Math.sin(rotY) * offset
+        );
+        rib.rotation.z = Math.PI / 2.5 + (i % 2 === 0 ? 0.2 : -0.2);
+        rib.rotation.y = rotY;
+        rib.material = matBone;
+        makeClickableFossil(rib, "ankylosaur");
+    }
+}
+
+makeFossilBone(10, -63.5, 5, 0.4);
+makeFossilBone(-22, -98.5, -12, 1.2);
+makeFossilBone(18, -99.2, 20, 2.1);
+
+// ── SHARK TEETH FOSSILS ──
+function makeSharkTooth(x, y, z, scale) {
+    const tooth = BABYLON.MeshBuilder.CreateCylinder("tooth_" + x, {
+        height: 1.5 * scale,
+        diameterTop: 0,
+        diameterBottom: 0.6 * scale,
+        tessellation: 4
+    }, scene);
+    tooth.position.set(x, y, z);
+    tooth.rotation.x = Math.PI;
+    tooth.material = matBone;
+    makeClickableFossil(tooth, "shark");
+
+    // Root
+    const root = BABYLON.MeshBuilder.CreateBox("root_" + x, {
+        width: 0.7 * scale, height: 0.4 * scale, depth: 0.3 * scale
+    }, scene);
+    root.position.set(x, y - 0.8 * scale, z);
+    root.material = matBone;
+    makeClickableFossil(root, "shark");
+}
+
+// Scatter teeth in various layers
+const teethPositions = [
+    [-12, -14, -20], [8, -14, 18], [22, -14, -5],
+    [-5, -35, -12], [18, -35, 22], [-30, -35, 8],
+    [5, -65, -18], [-18, -65, 15], [25, -65, -30],
+    [-10, -100, 8], [20, -100, -20], [-25, -100, -5],
+];
+teethPositions.forEach(([x, y, z]) => {
+    makeSharkTooth(x, y, z, 0.6 + Math.random() * 0.8);
+});
+
+// ── PTEROSAUR SKULL ──
+function makePterosaur(x, y, z) {
+    // Elongated skull
+    const skull = BABYLON.MeshBuilder.CreateSphere("ptSkull", {
+        diameterX: 2.5, diameterY: 1.2, diameterZ: 1.0
+    }, scene);
+    skull.position.set(x, y, z);
+    skull.material = matBone;
+    makeClickableFossil(skull, "pterosaur");
+
+    // Long beak
+    const beak = BABYLON.MeshBuilder.CreateCylinder("ptBeak", {
+        height: 3.5, diameterTop: 0.1, diameterBottom: 0.35, tessellation: 6
+    }, scene);
+    beak.rotation.z = Math.PI / 2;
+    beak.position.set(x + 2.8, y - 0.1, z);
+    beak.material = matBone;
+    makeClickableFossil(beak, "pterosaur");
+
+    // Crest
+    const crest = BABYLON.MeshBuilder.CreateCylinder("ptCrest", {
+        height: 2, diameterTop: 0.1, diameterBottom: 0.4, tessellation: 5
+    }, scene);
+    crest.position.set(x - 0.8, y + 1.2, z);
+    crest.rotation.z = -0.4;
+    crest.material = matBone;
+    makeClickableFossil(crest, "pterosaur");
+}
+
+makePterosaur(-15, -97, 20);
+makePterosaur(28, -97.5, -18);
+
+// ── MOSASAUR (Cretaceous layer) ──
+function makeMosasaur(x, y, z, scale) {
+    // Body segments
+    const segCount = 14;
+    const meshes = [];
+    for (let i = 0; i < segCount; i++) {
+        const t = i / (segCount - 1);
+        const r = (1.5 - Math.abs(t - 0.2) * 1.2) * scale;
+        const seg = BABYLON.MeshBuilder.CreateSphere("mosa_" + i + "_" + x, {
+            diameterX: r * 2.2, diameterY: r * 1.6, diameterZ: r * 1.8
+        }, scene);
+        // Sinuous body curve
+        const curve = Math.sin(t * Math.PI * 1.5) * 6 * scale;
+        seg.position.set(x + (i - segCount / 2) * 1.8 * scale, y + curve * 0.3, z + curve);
+        seg.material = matFossil;
+        makeClickableFossil(seg, "mosasaur");
+        meshes.push(seg);
+    }
+
+    // Head
+    const head = BABYLON.MeshBuilder.CreateSphere("mosaHead_" + x, {
+        diameterX: 3.5 * scale, diameterY: 1.8 * scale, diameterZ: 2 * scale
+    }, scene);
+    const first = meshes[0];
+    head.position.set(first.position.x - 2.5 * scale, first.position.y, first.position.z);
+    head.material = matFossil;
+    makeClickableFossil(head, "mosasaur");
+
+    // Flippers
+    for (let f = 0; f < 4; f++) {
+        const fi = Math.floor(segCount * (f < 2 ? 0.25 : 0.65));
+        const flipper = BABYLON.MeshBuilder.CreateBox("mosaFlip" + f + "_" + x, {
+            width: 0.3 * scale, height: 2.5 * scale, depth: 1.2 * scale
+        }, scene);
+        const ref = meshes[fi];
+        flipper.position.set(ref.position.x + (f % 2 === 0 ? 0.8 : -0.8) * scale, ref.position.y - 0.5 * scale, ref.position.z);
+        flipper.rotation.z = (f % 2 === 0 ? 1 : -1) * 0.4;
+        flipper.material = matFossil;
+        makeClickableFossil(flipper, "mosasaur");
+    }
+
+    return meshes;
+}
+
+makeMosasaur(0, -64, 0, 1.1);
+makeMosasaur(-20, -98, 10, 0.8);
+
+// ── PLESIOSAUR VERTEBRA ──
+function makePlesiosaur(x, y, z) {
+    const vertCount = 20;
+    for (let i = 0; i < vertCount; i++) {
+        const t = i / vertCount;
+        const vert = BABYLON.MeshBuilder.CreateCylinder("plVert" + i + "_" + x, {
+            height: 0.6, diameterTop: 0.8, diameterBottom: 0.7, tessellation: 8
+        }, scene);
+        // Long neck S-curve
+        const nx = Math.sin(t * Math.PI * 2) * 8;
+        const ny = Math.cos(t * Math.PI) * 4;
+        vert.position.set(x + nx, y + ny, z + i * 1.1);
+        vert.material = matBone;
+        makeClickableFossil(vert, "plesiosaur");
+
+        // Neural spine
+        const spine = BABYLON.MeshBuilder.CreateBox("plSpine" + i + "_" + x, {
+            width: 0.15, height: 0.6, depth: 0.15
+        }, scene);
+        spine.position.set(x + nx, y + ny + 0.6, z + i * 1.1);
+        spine.material = matBone;
+        makeClickableFossil(spine, "plesiosaur");
+    }
+}
+
+makePlesiosaur(-10, -113, -15);
+makePlesiosaur(15, -114, 10);
+
+// ── DUNKLEOSTEUS (armored head plate) ──
+function makeDunkleosteus(x, y, z) {
+    // Massive armored head
+    const head = BABYLON.MeshBuilder.CreateBox("dunkHead_" + x, {
+        width: 6, height: 3.5, depth: 5
+    }, scene);
+    head.position.set(x, y, z);
+    head.material = matFossil;
+    makeClickableFossil(head, "dunkleosteus");
+
+    // Armor plates
+    for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+            const plate = BABYLON.MeshBuilder.CreateBox("dunkPlate" + r + c + "_" + x, {
+                width: 1.6, height: 0.2, depth: 1.4
+            }, scene);
+            plate.position.set(x - 2.4 + c * 1.8, y + 1.9, z - 1.6 + r * 1.4);
+            plate.material = matFossil;
+            makeClickableFossil(plate, "dunkleosteus");
         }
-        customLoadingScreen.prototype.displayLoadingUI = function () {
-            console.log("customLoadingScreen loading")
-
-        };
-        customLoadingScreen.prototype.hideLoadingUI = function () {
-            console.log("customLoadingScreen loaded")
-            loadingScreenDiv.style.display = "none";
-        };
-        var loadingScreen = new customLoadingScreen();
-        engine.loadingScreen = loadingScreen;
-
-        engine.displayLoadingUI();
-
-
-        var delayCreateScene = function () {
-            // This creates a basic Babylon Scene object (non-mesh)
-            var scene = new BABYLON.Scene(engine);
-
-            scene.clearColor = new BABYLON.Color3(0.5, 0.8, 0.5);
-            // This creates and positions a free camera (non-mesh)
-            var camera = new BABYLON.FreeCamera("camera1", new BABYLON.Vector3(0, 10, 60), scene);
-
-            // This targets the camera to scene origin
-            camera.setTarget(BABYLON.Vector3.Zero());
-
-            // This attaches the camera to the canvas
-            camera.attachControl(canvas, true);
-
-            // This creates a light
-            var light = new BABYLON.HemisphericLight("HemiLight", new BABYLON.Vector3(0, 0, 0), scene);
-
-            // raise the light intensity
-            light.intensity = 5;
-            function clickable(asset, path) {
-                asset[0].actionManager = new BABYLON.ActionManager(scene);
-                asset[0].actionManager.registerAction(new BABYLON.ExecuteCodeAction(BABYLON.ActionManager.OnPickTrigger, function () {
-                    window.location = path;
-                }));
-            }
-            function placeForest(forest, x, z, y) {
-
-                moveAsset(forest.pineTrees[0], x, z, y, 1.3);
-                moveAsset(forest.pineTrees[1], x, z, y, 1.3);
-                moveAsset(forest.pineTrees[2], x + 10, z + 5, y, 1.3);
-                moveAsset(forest.pineTrees[3], x - 20, z + 10, y, 1.3);
-                moveAsset(forest.pineTrees[4], x + 10, z - 7, y, 2);
-                moveAsset(forest.pineTrees[5], x - 15, z, y, 1.3);
-
-
-                moveAsset(forest.yellowMush[0], x + 3, z - 7, y, 2);
-                moveAsset(forest.yellowMush[1], x - 13, z, y, 1.3);
-                moveAsset(forest.yellowMush[2], x + 10, z - 17, y, 2);
-                moveAsset(forest.yellowMush[3], x + 10, z - 17, y, 2);
-
-                moveAsset(forest.redMush[0], x - 6, z - 3, y, 4);
-                moveAsset(forest.redMush[1], x - 13, z, y, 1.3);
-                moveAsset(forest.redMush[2], x + 10, z - 17, y, 2);
-                moveAsset(forest.redMush[3], x + 10, z - 17, y, 2);
-
-                moveAsset(forest.lgStones[0], x + 2, z - 7, y, 2);
-                moveAsset(forest.lgStones[1], x + 2, z - 7, y, 2);
-                moveAsset(forest.lgStones[2], x - 5, z, y, 1.3);
-                moveAsset(forest.lgStones[3], x + 4, z - 12, y, 2);
-
-                moveAsset(forest.lgGrass[0], x + 9, z - 14, y, 2);
-                moveAsset(forest.lgGrass[1], x + 3, z - 2, y, 2);
-                moveAsset(forest.lgGrass[2], x - 7, z, y, 1.3);
-                moveAsset(forest.lgGrass[3], x + 10, z - 12, y, 2);
-                moveAsset(forest.lgGrass[4], x + 3, z - 14, y, 2);
-                moveAsset(forest.lgGrass[5], x + 10, z - 7, y, 2);
-                moveAsset(forest.lgGrass[6], x - 5, z + 9, y, 1.3);
-                moveAsset(forest.lgGrass[7], x + 4, z - 1, y, 2);
-
-
-                moveAsset(forest.stump[0], x - 6, z, y, 1);
-                moveAsset(forest.stump[1], x - 10, z + 3, y, 1);
-            }
-
-
-
-
-            function moveAsset(asset, zed, exe, why, rot) {
-                // if(asset === undefined) {
-                //     return
-                // }
-                // setTimeout(function () {
-
-                for (let i = 0; i < asset.length; i++) {
-                    asset[i].position.z = zed
-                    asset[i].position.x = exe
-                    asset[i].position.y = why
-                    asset[i].rotation.y = Math.PI / rot;
-
-                }
-                // }, 2000)
-            }
-            // Import 3D Animal Files
-            let mammoth = BABYLON.SceneLoader.ImportMesh("", "./obj/", "Mammoth.obj", scene, function (newMesh) {
-                mammoth = newMesh
-                clickable(mammoth, "../pages/mammoth.html")
-                // mammoth2 = [newMesh[0].clone(), newMesh[1].clone()]\
-                mammothArray = []
-                for (let i = 0; i < 8; i++) {
-                    mammothArray[i] = [newMesh[0].clone(), newMesh[1].clone()];
-                    clickable(mammothArray[i], "./pages/mammoth.html")
-                    // console.log(mammothArray[i]); 
-
-                }
-                moveAsset(mammoth, -10, -6, -1, 2);
-                for (let i = 0; i < mammoth.length; i++) {
-                    mammoth[i].rotation.x = Math.PI / 0.55;
-                }
-                for (let i = 0; i < mammoth.length; i++) {
-                    mammothArray[5][i].rotation.z = Math.PI / 0.60;
-                }
-                moveAsset(mammothArray[0], -15, -16, 0, 1.5);
-                moveAsset(mammothArray[1], 0, 30, 0, 1);
-                moveAsset(mammothArray[2], -25, -25, 0, 5);
-                moveAsset(mammothArray[3], -35, -17, 0, 2);
-                moveAsset(mammothArray[4], 0, -35, 0, 1.5);
-                moveAsset(mammothArray[5], -16, 28, 0, 1.5);
-                moveAsset(mammothArray[6], 40, -25, 0, .25);
-                moveAsset(mammothArray[7], 40, 0, 0, 5);
-
-            });
-
-
-            sabretooth = BABYLON.SceneLoader.ImportMesh("", "./obj/", "SabreTooth.obj", scene, function (newMesh) {
-                cat = newMesh
-                console.log(newMesh);
-                clickable(cat, "./pages/smilodon.html")
-
-                catArray = []
-                for (let i = 0; i < 7; i++) {
-                    catArray[i] = [newMesh[0].clone(), newMesh[1].clone(), newMesh[2].clone()];
-                    clickable(catArray[i], "./pages/smilodon.html")
-                    // console.log(mammothArray[i]); 
-
-                }
-
-                moveAsset(cat, 0, 30, 3.8, 1);
-                moveAsset(catArray[0], 0, 28, 1, 2);
-                moveAsset(catArray[1], -18, 27, 2.5, 0.6);
-                moveAsset(catArray[2], 0, -90, 1, 0.6);
-                moveAsset(catArray[3], -100, 0, 20, 0.6);
-                moveAsset(catArray[4], -70, 100, 20, 0.3);
-                moveAsset(catArray[5], 40, 20, 0, 0.3);
-                moveAsset(catArray[6], 40, 14, 0, 0.1);
-                for (let i = 0; i < cat.length; i++) {
-                    catArray[0][i].rotation.x = Math.PI / 0.60;
-                }
-
-
-                // setTimeout(function () {
-
-
-
-                // }, 2000);
-            });
-
-            let sloth = BABYLON.SceneLoader.ImportMesh("", "./obj/", "Sloth.obj", scene, function (newMesh) {
-                sloth = newMesh;
-
-
-                clickable(sloth, "./pages/sloth.html")
-                slothArray = [];
-                for (let i = 0; i < 8; i++) {
-                    slothArray[i] = [newMesh[0].clone(), newMesh[1].clone(), newMesh[2].clone(), newMesh[3].clone()];
-                    clickable(slothArray[i], "./pages/sloth.html")
-                }
-                moveAsset(sloth, 92, 20, 1, 3);
-                moveAsset(slothArray[0], 98, 20, 1, 2);
-                moveAsset(slothArray[1], 98, 10, 1, 0.6);
-                moveAsset(slothArray[2], 75, 20, 1, 0.25);
-                moveAsset(slothArray[3], 70, 23, 1, 0.25);
-                moveAsset(slothArray[4], 20, -50, 0, 2);
-                moveAsset(slothArray[5], 10, -60, -0.3, 0.6);
-                moveAsset(slothArray[6], 15, -80, -1, 0.25);
-                moveAsset(slothArray[7], 44, -46, 1, 0.25);
-                for (let i = 0; i < sloth.length; i++) {
-                    slothArray[7][i].rotation.x = Math.PI / 0.550;
-                }
-                // setTimeout(function () {
-
-                // })
-
-            });
-
-            forest = BABYLON.SceneLoader.ImportMesh("", "./obj/", "NatureFreePack1.obj", scene, function (newMesh) {
-                tree = [
-                    newMesh[1],
-                    newMesh[2]
-                ]
-
-                pine = [
-                    newMesh[4],
-                    newMesh[5]
-                ]
-                forests = [];
-                for (let i = 0; i < 23; i++) {
-                    let forest = {}
-                    forest.pineTrees = []
-                    for (let j = 0; j < 6; j++) {
-                        forest.pineTrees.push([newMesh[4].clone(), newMesh[5].clone()])
-
-                    }
-                    forest.lgStones = []
-
-                    for (let j = 0; j < 4; j++) {
-                        forest.lgStones.push([newMesh[9].clone()])
-
-                    }
-                    forest.redMush = []
-                    for (let j = 0; j < 4; j++) {
-                        forest.redMush.push([newMesh[22].clone(), newMesh[23].clone(), newMesh[24].clone()])
-                    }
-                    forest.yellowMush = [];
-                    for (let j = 0; j < 4; j++) {
-                        forest.yellowMush.push([newMesh[11].clone(), newMesh[12].clone()])
-                    }
-                    forest.lgGrass = [];
-                    for (let j = 0; j < 8; j++) {
-                        forest.lgGrass.push([newMesh[14].clone()])
-                    }
-                    forest.stump = [];
-                    for (let i = 0; i < 2; i++) {
-                        forest.stump.push([newMesh[44].clone(), newMesh[45].clone(), newMesh[46].clone(), newMesh[47].clone(), newMesh[48].clone(), newMesh[49].clone(), newMesh[50].clone(), newMesh[51].clone()])
-                    }
-                    forests.push(forest);
-                }
-
-
-
-                pineArray = [];
-                for (let i = 0; i < 55; i++) {
-                    pineArray[i] = [newMesh[4].clone(), newMesh[5].clone()];
-
-                }
-                smallRock = [newMesh[7]];
-
-
-                largeStone = [newMesh[9]];
-                moveAsset(largeStone, 0, 0, -10, 1)
-                yellowMushroom = [
-                    newMesh[11],
-                    newMesh[12]
-                ]
-                moveAsset(yellowMushroom, 10, 10, -10, 1);
-
-
-
-                largeGrass = [newMesh[14]]
-
-                moveAsset(largeGrass, 10, 10, -10, 1);
-
-                smallGrass = [newMesh[16]]
-                moveAsset(smallGrass, 10, 10, -10, 1);
-
-                largeBush = [newMesh[18]]
-                smallBush = [newMesh[20]]
-
-                redMushroom = [
-                    newMesh[22],
-                    newMesh[23],
-                    newMesh[24]
-                ]
-                moveAsset(redMushroom, 10, 10, -10, 1);
-                smallStone = [newMesh[26]]
-                moveAsset(smallStone, 0, 0, -10, 1)
-                largeRock = [newMesh[28]]
-                moveAsset(largeRock, 0, 0, -10, 0.25);
-                moveAsset(smallRock, 45, -48, 1, 0.25);
-
-
-                stick = [
-                    newMesh[30],
-                    newMesh[31],
-                    newMesh[32],
-                    newMesh[33],
-                    newMesh[34],
-                    newMesh[35],
-                    newMesh[36],
-                    newMesh[37],
-                    newMesh[38],
-                    newMesh[39],
-                    newMesh[40],
-                    newMesh[41],
-                    newMesh[42],
-                    newMesh[43]]
-
-                stump = [
-                    newMesh[44],
-                    newMesh[45],
-                    newMesh[46],
-                    newMesh[47],
-                    newMesh[48],
-                    newMesh[49],
-                    newMesh[50],
-                    newMesh[51]]
-                moveAsset(stump, 0, 0, -20, 0)
-
-
-                moveAsset(stick, 0, 0, -20, 0)
-                moveAsset(largeBush, 0, 0, -20, 0)
-                moveAsset(smallBush, 0, 0, -20, 0)
-                moveAsset(tree, 0, 0, -40, 0)
-                moveAsset(pine, 0, 0, -20, 0)
-
-                moveAsset(pineArray[0], 120, 25, 3, 1.2);
-                moveAsset(pineArray[1], 20, 50, 0, 1.2);
-                moveAsset(pineArray[2], -70, 0, 0, 1.2);
-                moveAsset(pineArray[3], -75, 10, 0, 1.2);
-                moveAsset(pineArray[4], -80, 25, 0, 1.2);
-                moveAsset(pineArray[5], -90, -10, 8, 1.2);
-                moveAsset(pineArray[6], -80, -15, 6, 1.2);
-                moveAsset(pineArray[7], -85, 0, 10, 1.2);
-                moveAsset(pineArray[8], -60, -10, 0, 1.2);
-                moveAsset(pineArray[9], -70, -20, 0, 1.2);
-                moveAsset(pineArray[10], -85, 0, 10, 1.2);
-                moveAsset(pineArray[11], -60, 20, 0, 1.2);
-                moveAsset(pineArray[12], -70, 38, 0, 1.2);
-                moveAsset(pineArray[13], -70, 45, 0, 1.2);
-                moveAsset(pineArray[14], -130, 25, 10, 1.2);
-                moveAsset(pineArray[15], -140, -10, 2, 1.2);
-                moveAsset(pineArray[16], -150, -15, 20, 1.2);
-                moveAsset(pineArray[17], -130, 0, 20, 1.2);
-                moveAsset(pineArray[18], -100, -10, 20, 1.2);
-                moveAsset(pineArray[19], -100, -20, 20, 1.2);
-                moveAsset(pineArray[20], -135, -5, 20, 1.2);
-                moveAsset(pineArray[21], -160, 20, 12, 1.2);
-                moveAsset(pineArray[22], -130, 38, 5, 1.2);
-                moveAsset(pineArray[23], -130, 45, 5, 1.2);
-                moveAsset(pineArray[24], -130, -25, 20, 1.2);
-                moveAsset(pineArray[25], -140, 10, 20, 1.2);
-                moveAsset(pineArray[26], -110, 15, 15, 1.2);
-                moveAsset(pineArray[27], -100, -40, 20, 1.2);
-                moveAsset(pineArray[28], -100, -60, 20, 1.2);
-                moveAsset(pineArray[29], -100, 120, 20, 1.2);
-                moveAsset(pineArray[30], -90, 115, 20, 1.2);
-
-                moveAsset(pineArray[31], -160, 120, 20, 1.2);
-                moveAsset(pineArray[32], -130, 138, 20, 1.2);
-                moveAsset(pineArray[33], -130, 145, 20, 1.2);
-                moveAsset(pineArray[34], -110, 135, 20, 1.2);
-                moveAsset(pineArray[35], -140, 110, 20, 1.2);
-                moveAsset(pineArray[36], -130, 115, 20, 1.2);
-                moveAsset(pineArray[37], -100, 140, 20, 1.2);
-                moveAsset(pineArray[38], -100, 160, 20, 1.2);
-                moveAsset(pineArray[39], -100, 120, 20, 1.2);
-                moveAsset(pineArray[40], -140, 145, 20, 1.2);
-
-                moveAsset(pineArray[41], -50, -160, 20, 1.2);
-                moveAsset(pineArray[42], 60, -130, 17, 1.2);
-                moveAsset(pineArray[43], -60, -130, 20, 1.2);
-                moveAsset(pineArray[44], 40, -110, 1, 1.2);
-                moveAsset(pineArray[45], 80, -140, 20, 1.2);
-                moveAsset(pineArray[46], 70, -135, 20, 1.2);
-                moveAsset(pineArray[47], -70, -110, 20, 1.2);
-                moveAsset(pineArray[48], -60, -110, 20, 1.2);
-                moveAsset(pineArray[49], -20, -110, 15, 1.2);
-                moveAsset(pineArray[50], 65, -140, 20, 1.2);
-
-                moveAsset(pineArray[51], -100, -100, 20, 1);
-                moveAsset(pineArray[52], -100, -130, 20, 1.2);
-                moveAsset(pineArray[53], -110, -127, 20, 1.2);
-                moveAsset(pineArray[54], -140, -110, 20, 1.2);
-
-
-                forestxyz = [
-                    [70, -50, 0],
-                    [100, -140, 20],
-                    [100, -170, 20],
-                    [150, -170, 20],
-                    [150, -120, 20],
-                    [120, -80, 20],
-                    [150, -70, 20],
-                    [140, 40, 20],
-                    [150, 60, 20],
-                    [150, 150, 14],
-                    [150, -10, 8],
-                    [0, 150, 20],
-                    [20, 150, 20],
-                    [-40, 130, 20],
-                    [-70, 140, 20],
-                    [40, 120, 20],
-                    [130, 0, 5],
-                    [-50, -50, 0],
-                    [-12, -50, 0],
-                    [-15, -150, 15],
-                    [30, 50, 0],
-                    [60, 50, 0],
-                    [90, -10, 0]]
-
-                for (let i = 0; i < forests.length; i++) {
-
-                    placeForest(forests[i], forestxyz[i][0], forestxyz[i][1], forestxyz[i][2]);
-
-                }
-
-
-
-                // }, 2000)
-
-            });
-
-            // Create the ground 
-            const largeGroundMat = new BABYLON.StandardMaterial("largeGroundMat");
-            largeGroundMat.diffuseTexture = new BABYLON.Texture("textures/ground.png");
-
-            // Add hills and valleys to the map
-            const largeGround = BABYLON.MeshBuilder.CreateGroundFromHeightMap("largeGround", "https://assets.babylonjs.com/environments/villageheightmap.png",
-                { width: 400, height: 400, subdivisions: 20, minHeight: 0, maxHeight: 20 });
-            largeGround.material = largeGroundMat;
-
-            // Lets make sure the player can't go underground
-            camera.upperBetaLimit = Math.PI / 2.2;
-
-            // Create a sky for our scene
-            var skybox = BABYLON.MeshBuilder.CreateBox("skyBox", { size: 500.0 }, scene);
-            var skyboxMaterial = new BABYLON.StandardMaterial("skyBox", scene);
-            skyboxMaterial.backFaceCulling = false;
-            skyboxMaterial.reflectionTexture = new BABYLON.CubeTexture("skybox/skybox", scene);
-            skyboxMaterial.reflectionTexture.coordinatesMode = BABYLON.Texture.SKYBOX_MODE;
-            skyboxMaterial.diffuseColor = new BABYLON.Color3(0, 0, 0);
-            skyboxMaterial.specularColor = new BABYLON.Color3(0, 0, 0);
-            skybox.material = skyboxMaterial;
-
-            setTimeout(function () {
-                engine.hideLoadingUI();
-            }, 3000)
-            return scene;
-
-
-        };
-        var scene = delayCreateScene();
-        engine.runRenderLoop(function () {
-            if (scene) {
-                scene.render();
-            }
-        });
-        window.addEventListener("resize", function () {
-            engine.resize();
-        });
-
-
-    </script>
+    }
+
+    // Jaw bones
+    const jaw = BABYLON.MeshBuilder.CreateBox("dunkJaw_" + x, {
+        width: 5.5, height: 1, depth: 3.5
+    }, scene);
+    jaw.position.set(x, y - 2.2, z);
+    jaw.material = matFossil;
+    makeClickableFossil(jaw, "dunkleosteus");
+
+    // Shearing blades (bone)
+    for (let b = 0; b < 4; b++) {
+        const blade = BABYLON.MeshBuilder.CreateCylinder("dunkBlade" + b + "_" + x, {
+            height: 1.8, diameterTop: 0.2, diameterBottom: 0.8, tessellation: 4
+        }, scene);
+        blade.position.set(x - 1.5 + b, y - 1.5, z + 1.8);
+        blade.rotation.x = Math.PI;
+        blade.material = matBone;
+        makeClickableFossil(blade, "dunkleosteus");
+    }
+}
+
+makeDunkleosteus(-5, -103, 5);
+makeDunkleosteus(30, -104, -20);
+
+// ── BIOLUMINESCENT PARTICLES ──
+function makeParticleSystem(x, y, z, count, colorMin, colorMax) {
+    const ps = new BABYLON.ParticleSystem("particles_" + x, count, scene);
+    ps.particleTexture = new BABYLON.Texture("https://assets.babylonjs.com/textures/flare.png", scene);
+
+    const emitter = BABYLON.MeshBuilder.CreateBox("emit_" + x, { size: 0.1 }, scene);
+    emitter.position.set(x, y, z);
+    emitter.isVisible = false;
+    ps.emitter = emitter;
+
+    ps.minEmitBox = new BABYLON.Vector3(-8, -2, -8);
+    ps.maxEmitBox = new BABYLON.Vector3(8, 5, 8);
+
+    ps.color1 = colorMin;
+    ps.color2 = colorMax;
+    ps.colorDead = new BABYLON.Color4(0, 0, 0, 0);
+
+    ps.minSize = 0.05;
+    ps.maxSize = 0.25;
+    ps.minLifeTime = 3;
+    ps.maxLifeTime = 8;
+    ps.emitRate = count / 4;
+
+    ps.blendMode = BABYLON.ParticleSystem.BLENDMODE_ADD;
+    ps.gravity = new BABYLON.Vector3(0, 0.05, 0);
+    ps.direction1 = new BABYLON.Vector3(-0.2, 0.5, -0.2);
+    ps.direction2 = new BABYLON.Vector3(0.2, 1, 0.2);
+    ps.minAngularSpeed = 0;
+    ps.maxAngularSpeed = Math.PI;
+    ps.minEmitPower = 0.1;
+    ps.maxEmitPower = 0.4;
+    ps.updateSpeed = 0.01;
+
+    ps.start();
+    return ps;
+}
+
+// Orange tar motes near surface
+makeParticleSystem(0, -5, 0, 80,
+    new BABYLON.Color4(0.8, 0.3, 0, 0.6),
+    new BABYLON.Color4(1, 0.6, 0.1, 0.3)
+);
+
+// Amber particles mid
+makeParticleSystem(0, -35, 0, 60,
+    new BABYLON.Color4(0.9, 0.5, 0.1, 0.4),
+    new BABYLON.Color4(1, 0.8, 0.2, 0.2)
+);
+
+// Bioluminescent teal deep
+makeParticleSystem(0, -75, 0, 100,
+    new BABYLON.Color4(0.1, 0.9, 0.7, 0.5),
+    new BABYLON.Color4(0.3, 1, 0.9, 0.3)
+);
+
+// Lava sparks deepest
+makeParticleSystem(0, -120, 0, 120,
+    new BABYLON.Color4(1, 0.2, 0, 0.7),
+    new BABYLON.Color4(1, 0.8, 0, 0.4)
+);
+
+// ── ENTRY SHAFT (surface to underground) ──
+const shaftMat = new BABYLON.StandardMaterial("shaft", scene);
+shaftMat.diffuseColor = new BABYLON.Color3(0.05, 0.03, 0.01);
+shaftMat.backFaceCulling = false;
+
+const shaft = BABYLON.MeshBuilder.CreateCylinder("shaft", {
+    height: 15, diameterTop: 18, diameterBottom: 12, tessellation: 16
+}, scene);
+shaft.position.y = -8;
+shaft.material = shaftMat;
+// Flip normals to see inside
+shaft.scaling.x = -1;
+
+// ── GLOWING VEINS IN WALLS ──
+function makeVein(startX, y, startZ, segments) {
+    for (let i = 0; i < segments; i++) {
+        const seg = BABYLON.MeshBuilder.CreateCylinder("vein_" + startX + "_" + i, {
+            height: 0.15 + Math.random() * 0.3,
+            diameterTop: 0.12,
+            diameterBottom: 0.08,
+            tessellation: 5
+        }, scene);
+        seg.position.set(
+            startX + (Math.random() - 0.5) * 2,
+            y + i * 0.8,
+            startZ + (Math.random() - 0.5) * 2
+        );
+        seg.rotation.x = (Math.random() - 0.5) * 0.5;
+        seg.rotation.z = (Math.random() - 0.5) * 0.5;
+        seg.material = matAmber;
+    }
+}
+
+// Amber veins in mid strata
+const veinPositions = [
+    [38, -30, 5], [-42, -32, 10], [5, -31, -38],
+    [40, -65, -15], [-38, -68, 20], [10, -67, 40],
+];
+veinPositions.forEach(([x, y, z]) => makeVein(x, y, z, 8));
+
+// ── INTRO SHAFT (surface tar pool opening) ──
+const tarRing = BABYLON.MeshBuilder.CreateTorus("tarRing", {
+    diameter: 20, thickness: 3, tessellation: 32
+}, scene);
+tarRing.rotation.x = Math.PI / 2;
+tarRing.position.y = -0.5;
+tarRing.material = matTar;
+
+// ── ANIMATION LOOP ──
+let t = 0;
+scene.registerBeforeRender(() => {
+    t += 0.016;
+
+    // Flickering lava lights
+    lavaLights.forEach((l, i) => {
+        l.intensity = 2 + Math.sin(t * 2.3 + i * 1.7) * 0.8 + Math.sin(t * 5.1 + i) * 0.3;
+    });
+
+    // Tar glow pulse
+    tarGlow.intensity = 5 + Math.sin(t * 0.7) * 1.5;
+
+    // Bio light oscillation
+    bioLight.intensity = 3.5 + Math.sin(t * 1.3) * 1.2;
+
+    // Update depth HUD
+    updateDepth(camera.position.y);
+});
+
+// ── SKYBOX (underground void) ──
+const skybox = BABYLON.MeshBuilder.CreateBox("skyBox", { size: 600 }, scene);
+const skyMat = new BABYLON.StandardMaterial("skyBoxMat", scene);
+skyMat.backFaceCulling = false;
+skyMat.diffuseColor  = new BABYLON.Color3(0, 0, 0);
+skyMat.emissiveColor = new BABYLON.Color3(0.01, 0.005, 0.002);
+skybox.material = skyMat;
+
+// ── LOADING COMPLETE ──
+setTimeout(() => {
+    loadingDiv.style.transition = "opacity 1.5s ease";
+    loadingDiv.style.opacity = "0";
+    setTimeout(() => { loadingDiv.style.display = "none"; }, 1500);
+}, 2500);
+
+// ── RENDER LOOP ──
+engine.runRenderLoop(() => { scene.render(); });
+window.addEventListener("resize", () => { engine.resize(); });
+</script>
 </body>
-
 </html>
-
-<!-- <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
-
-<head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Babylon Template</title> -->
-
-<!-- <style>
-        html,
-        body {
-            overflow: hidden;
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            padding: 0;
-        }
-
-        #renderCanvas {
-            width: 100%;
-            height: 100%;
-            touch-action: none;
-        }
-    </style> -->
-
-<!-- </head> -->
-<!-- 
-<body>
-
-    <canvas id="renderCanvas" touch-action="none"></canvas> <!-- touch-action="none" for best results from PEP -->
-
-
-
-
-<!-- </html> -->
