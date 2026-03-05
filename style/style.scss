@@ -23,13 +23,20 @@ h1 {
 .pageGrid {
   display: grid;
   place-items: center;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 80px;
 }
 .facts {
-  height: 60vh;
-  width: 40vw;
-  margin-top: 40px;
+  height: auto;
+  width: 80%;
+  max-width: 600px;
+}
+@media screen and (max-width: 800px) {
+  .pageGrid {
+    column-gap: 0px;
+  }
+  .facts {
+    height: auto;
+    width: 100%;
+  }
 }
 .facts > div {
   margin-top: 15px;
@@ -98,59 +105,7 @@ h1 {
   box-sizing: border-box;
 }
 
-/* Slideshow container */
-.slideshow-container {
-  position: relative;
-  margin-top: 40px;
-}
 
-/* Hide the images by default */
-.mySlides {
-  display: none;
-  height: 400px;
-  //
-  .overlay {
-    height: 100%;
-    position: absolute;
-    width: 100%;
-    border: #ff7d00 solid 5px;
-    background-color: #ff7d0041;
-    //   opacity: 20%;
-  }
-  //   object-fit: cover;
-  img {
-    width: 400px;
-    height: 300px;
-    object-fit: cover;
-  }
-}
-
-/* Next & previous buttons */
-.prev,
-.next {
-  cursor: pointer;
-  position: absolute;
-  top: 45%;
-  width: auto;
-  margin-top: -22px;
-  padding: 16px;
-  color: #15616d;
-  font-weight: bold;
-  font-size: 18px;
-  transition: 0.6s ease;
-  border-radius: 0 3px 3px 0;
-  user-select: none;
-}
-
-/* Position the "next button" to the right */
-.next {
-  right: -50px;
-  border-radius: 3px 0 0 3px;
-}
-.prev {
-  left: -50px;
-  border-radius: 3px 0 0 3px;
-}
 
 /* On hover, add a black background color with a little bit see-through */
 // .prev:hover, .next:hover {
